@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>JavaScript PDF Viewer - Layer Management</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Syncfusion JavaScript PDF Viewer Layer Management Demo">
+    <meta name="author" content="Syncfusion">
+
+    <link href="https://cdn.syncfusion.com/ej2/36.1.28/tailwind3.css" rel="stylesheet">
+
+    <script src="https://cdn.syncfusion.com/ej2/36.1.28/dist/ej2.min.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+        }
+
+        .demo {
+            font-family: Inter, Arial, sans-serif;
+            background: #f3f6fb;
+            min-height: 100vh;
+            color: #243247;
+        }
+
+        .header {
+            background: #fff;
+            padding: 20px 26px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .header h2 {
+            margin: 0 0 6px;
+            font-size: 23px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 340px minmax(0, 1fr);
+            gap: 16px;
+            padding: 16px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .card,
+        .viewer-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card {
+            padding: 16px;
+        }
+
+        .card h3 {
+            margin: 0 0 13px;
+            font-size: 15px;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input[type=text],
+        select {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 9px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: #fff;
+            color: #243247;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        button {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            background: white;
+            color: #334155;
+            padding: 9px 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        button:hover:not(:disabled) {
+            background: #eff6ff;
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: white;
+        }
+
+        .primary:hover:not(:disabled) {
+            background: #1d4ed8;
+        }
+
+        .danger {
+            color: #b91c1c;
+        }
+
+        .full {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .layer-list {
+            max-height: 220px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            margin-bottom: 12px;
+        }
+
+        .layer-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .layer-row:last-child {
+            border-bottom: none;
+        }
+
+        .layer-row.active {
+            background: #dbeafe;
+        }
+
+        .layer-name {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+
+        .badge {
+            font-size: 10px;
+            color: #64748b;
+        }
+
+        .check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .check input {
+            width: 16px;
+            height: 16px;
+        }
+
+        .viewer-card {
+            min-width: 0;
+        }
+
+        .viewer-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            gap: 10px;
+        }
+
+        .viewer-heading strong {
+            font-size: 14px;
+        }
+
+        .viewer-heading span {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .events {
+            max-height: 130px;
+            overflow-y: auto;
+            background: #0f172a;
+            color: #cbd5e1;
+            padding: 12px;
+            font: 11px/1.7 Consolas, monospace;
+            border-radius: 6px;
+        }
+
+        .event {
+            border-bottom: 1px solid #334155;
+            padding: 3px 0;
+        }
+
+        .status {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #2563eb;
+        }
+
+        @media(max-width: 900px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="demo">
+
+        <header class="header">
+            <h2>PDF Layer Management</h2>
+            <p>
+                Explore optional content groups, visibility, properties,
+                annotations, and print behavior.
+            </p>
+        </header>
+
+        <main class="layout">
+
+            <aside class="sidebar">
+
+                <section class="card">
+                    <h3>Document Layers</h3>
+
+                    <div id="layerList" class="layer-list">
+                        <div class="hint" style="padding:12px">
+                            No layers found. Load a PDF containing optional content groups.
+                        </div>
+                    </div>
+
+                    <button id="refreshLayers" class="full">
+                        Refresh Layers
+                    </button>
+                </section>
+
+                <section class="card">
+                    <h3>Create Layers</h3>
+
+                    <div class="field">
+                        <label for="newName">New layer or group name</label>
+                        <input id="newName" type="text" value="Demo Notes" placeholder="Enter a name">
+                    </div>
+
+                    <div class="buttons">
+                        <button id="addLayer" class="primary">
+                            + Add Layer
+                        </button>
+
+                        <button id="addGroup">
+                            + Add Group
+                        </button>
+                    </div>
+
+                    <p class="hint">
+                        New items are added under the selected layer or group.
+                    </p>
+                </section>
+
+                <section class="card">
+                    <h3>Selected Layer Properties</h3>
+
+                    <div class="field">
+                        <label for="editName">Layer name</label>
+                        <input id="editName" type="text" disabled>
+                    </div>
+
+                    <div class="field check">
+                        <input id="editVisible" type="checkbox" checked disabled>
+                        <label for="editVisible">Visible</label>
+                    </div>
+
+                    <div class="field check">
+                        <input id="editLocked" type="checkbox" disabled>
+                        <label for="editLocked">Locked</label>
+                    </div>
+
+                    <div class="field">
+                        <label for="editPrintState">Print behavior</label>
+
+                        <select id="editPrintState" disabled>
+                            <option value="AlwaysPrint">Always Print</option>
+                            <option value="NeverPrint">Never Print</option>
+                            <option value="PrintWhenVisible">Print When Visible</option>
+                        </select>
+                    </div>
+
+                    <button id="applyProperties" class="primary full" disabled>
+                        Apply Properties
+                    </button>
+                </section>
+
+                <section class="card">
+                    <h3>Layer Operations</h3>
+
+                    <div class="buttons">
+                        <button id="moveToTop" disabled>
+                            Move to Top
+                        </button>
+
+                        <button id="removeLayer" disabled>
+                            Remove Layer
+                        </button>
+
+                        <button id="removeContent" class="danger" disabled>
+                            Remove + Content
+                        </button>
+
+                        <button id="clearLayers" class="danger" disabled>
+                            Clear All
+                        </button>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h3>Annotation &amp; Export</h3>
+
+                    <button id="addFreeText" class="primary full" disabled>
+                        Add FreeText to Selected Layer
+                    </button>
+
+                    <button id="downloadPdf" class="full">
+                        Download PDF
+                    </button>
+                </section>
+
+                <section class="card">
+                    <h3>Layer Events</h3>
+
+                    <div id="eventLog" class="events" aria-live="polite">
+                        Waiting for layer events...
+                    </div>
+
+                    <button id="clearEvents" class="full">
+                        Clear Event Log
+                    </button>
+
+                    <div id="status" class="status">
+                        Load a layered PDF to begin.
+                    </div>
+                </section>
+
+            </aside>
+
+            <section class="viewer-card">
+
+                <div class="viewer-heading">
+                    <strong>PDF Viewer</strong>
+                    <span>Standalone Mode · Layer Support Enabled</span>
+                </div>
+
+                <div id="PdfViewer" style="display:block;height:780px"></div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script src="index.js"></script>
+
+</body>
+
+</html>
